@@ -5,6 +5,7 @@
 #include <cmath>
 #include <random>
 #include <chrono>
+#include <string>
 
 typedef std::size_t HASH_INDEX_T;
 
@@ -18,18 +19,61 @@ struct MyStringHash {
     }
     // hash function entry point (i.e. this is h(k))
     HASH_INDEX_T operator()(const std::string& k) const
-    {
-        // Add your code here
+{
+    unsigned long long w[5] = {0};
+    unsigned long long bigHash = 0;
 
+    int end = k.size();
+    int bucketBuddy = 4;
+
+    while (end > 0) {
+
+        int start = end - 6;
+
+        if (start < 0) {
+            start = 0;
+        }
+
+        // turn this little chunk into a number
+        for (int i = start; i < end; i++) {
+
+            w[bucketBuddy] = w[bucketBuddy] * 36 + letterDigitToNumber(k[i]);
+
+        }
+
+        // scoot over to the next chunk
+        end = start;
+        bucketBuddy--;
+    }
+
+    for (int i = 0; i < 5; i++) {
+
+        bigHash += w[i] * rValues[i];
 
     }
 
-    // A likely helper function is to convert a-z,0-9 to an integral value 0-35
-    HASH_INDEX_T letterDigitToNumber(char letter) const
-    {
-        // Add code here or delete this helper function if you do not want it
+    // :3
+    return bigHash;
+}
+
+HASH_INDEX_T letterDigitToNumber(char letter) const
+{
+    // big letters become little letters
+    if (letter >= 'A' && letter <= 'Z') {
+
+        letter = letter - 'A' + 'a';
 
     }
+
+    if (letter >= 'a' && letter <= 'z') {
+
+        return letter - 'a';
+
+    }
+
+    // digits get numbers 26 through 35
+    return letter - '0' + 26;
+}
 
     // Code to generate the random R values
     void generateRValues()
